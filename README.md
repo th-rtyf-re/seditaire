@@ -5,6 +5,8 @@ Seditaire - Klondike Solitaire in `sed`
 Seditaire is, or aims to be, a POSIX-compliant terminal interface for playing
 [Klondike Solitaire](https://en.wikipedia.org/wiki/Klondike_(solitaire)).
 
+![demo of Seditaire](demo.png)
+
 How to play
 -----------
 
@@ -59,9 +61,11 @@ or a move option
 
 ### Remapping keys
 
-The easiest way to remap keys is to translate your inputs using a `y`
-command. Insert a line at the beginning of the parsing of move commands (see
-[Move commands](#player-command-parsing)) of the form
+The key layout is designed for a QWERTY keyboard. You might have a better
+layout for your setup, thus requiring remapping the keys. The easiest way to
+remap keys is to translate your inputs using a `y` command. Insert a line at
+the beginning of the parsing of move commands (see
+[Move commands](#move-commands)) of the form
 ```sed
 y/xxxxxxxxxxxxxx/'qawsedefgzxcv/
 ```
@@ -89,7 +93,11 @@ Alexander Genaud.
 Line-by-line documentation
 --------------------------
 
-As mentioned above, the first input is treated differently.
+We now go through the code, line by line.
+
+As mentioned above ([Running the game](#running-the-game)), the first input
+is treated differently. The rest of the inputs jump to the `:play` line
+([Player command parsing](#player-command-parsing))
 
 ```sed
 1 !b play
@@ -98,8 +106,9 @@ As mentioned above, the first input is treated differently.
 
 ### Pseudo-RNG
 
-To obtain a pseudo-random deck, we use Wolfram's elementary cellular
-automaton Rule 30. The implementation (in `:setup`) is inspired by that of
+To obtain a pseudo-randomly shuffled deck, we use Wolfram's elementary
+cellular automaton Rule 30. The implementation (in `:setup`) is inspired by
+that of
 [Circiter on GitHub](https://github.com/Circiter/elementary-ca-in-sed);
 in particular we are using a version where the cells wrap around. The seed to
 the automaton is the player's first input; a suggested seed is the `date +%s`
@@ -225,7 +234,7 @@ In this version of Klondike,
   x
 
   # DEBUG: log input
-  # w seditaire.log
+  w seditaire.log
 ```
 
 #### Non-move commands
@@ -267,33 +276,35 @@ increments the binary seed in order to generate a new game.
 
 #### Move commands
 
-In order to figure out if a card can be stacked on top of another card (e.g.
-when moving a card to a foundation, or moving a card onto a column), we use
-the following string, called the *matching pattern*:
-
-> `abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM`
-
-A card can be put on top of another in a foundation if the former directly
-precedes the latter. A card can be put on top of another in a column if the
-former is 12 or 40 characters after the latter. It is for this reason that
-the order of suits alternates red and black suits.
+Optionally remap keys here:
 
 ```sed
-  # Optionally remap keys here
   # y/xxxxxxxxxxxxxx/'qawsedefgzxcv/
 ```
 
-Before processing the move, we save the first two characters of input
-(removing `~`s) to the hold space in case we need to report it back to the
-player. The reason we truncate the input is that our message should be 18
-characters or fewer in order to avoid the risk of covering cards when
-displayed.
+Before processing moves, we save the first two characters of input (removing
+`~`s) to the hold space in case we need to report it back to the player. The
+reason we truncate the input is that our message should be 18 characters or
+fewer in order to avoid the risk of covering cards when displayed.
 
 ```sed
   s/~//g
   s/^\(..\)\(..*\)$/\1…/
   H
+```
 
+We now process moves. In order to figure out if a card can be stacked on top
+of another card (e.g. when moving a card to a foundation, or moving a card
+onto a column), we use the following string, called the *matching pattern*:
+
+> `abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM`
+
+A card can be put on top of another in a foundation if the former directly
+precedes the latter. A card can be put on top of another in a column if the
+former is 13 or 41 characters after the latter. It is for this reason that
+the order of suits alternates red and black suits.
+
+```sed
   # Turn
   /^'$/ { g
     # Reset stock
@@ -472,7 +483,7 @@ player hits `<enter>`.
   # Remove saved input
   s/\n.*$//
   # DEBUG: log game state
-  # w seditaire.log
+  w seditaire.log
   # Copy game state to hold space
   h
 ```
@@ -597,7 +608,8 @@ alternative `X`.
   s/~/\
 /g
 
-  # Move cursor up if not first move
+  # Move cursor up: 1 line for the first input, more for following inputs
+  1 s/^/[1A/
   1 !s/^/[1A[2K[16A/
   p
 ```
@@ -607,18 +619,14 @@ About this repository
 
 This repository was written by Isaac Ren in July 2026.
 
-This [README](README.md) was generated from the source file
-[`seditaire.sed`](seditaire.sed) by the following shell command:
+The [README](README.md) and [license](LICENSE) were generated from the source
+file [`seditaire.sed`](seditaire.sed) by the following shell script:
 ```sh
-sed '1d;/^#/!{H;d;}
-s///;s/^#* //;H;s/.*//;x;s/..*\n/\
-```sed&```\
-/;s/\n//' seditaire.sed > README.md
-```
-
-The [license](LICENSE) was generated by the following shell command:
-```sh
-sed '/^##     /!d;//s///' seditaire.sed > LICENSE
+sed '1d;s/^##* /#/;H;/^#/!d;s/.*//;x;s/..*\n/```sed&```\
+\
+/;s/\n#//' seditaire.sed > README.md
+sed 's/^##     //;t
+d' seditaire.sed > LICENSE
 ```
 
 [^1]: See the [Wikipedia article](https://en.wikipedia.org/wiki/Gilbert%E2%80%93Shannon%E2%80%93Reeds_model)
@@ -628,7 +636,7 @@ sed '/^##     /!d;//s///' seditaire.sed > LICENSE
   considered good enough.  
   Regarding the randomness of Rule 30 on a cellular automaton whose cells
   wrap around, I was not able to find a good reference. The effect of the
-  implementation seems good (read: random) enough, though. And the number of
+  implementation seems good (read: random) enough, and the number of
   Solitaire games that one plays in a lifetime is surely insignificant
-  compared to 52!, so algorithm that is not likely to repeat itself should be
-  good enough, even if it is not so uniformly random.
+  compared to 52!. Therefore, an algorithm that is not likely to repeat
+  itself should be good enough, even if it is not uniformly random.
