@@ -303,6 +303,9 @@ It is for this reason that the order of suits alternates red and black suits.
     }
   }
 
+  # Omit wastepile key
+  s/^q\(.\)$/\1/
+  
   # Wastepile to foundation
   /^[gzxvc]$/ {
     # Translate player codes and find which foundation
@@ -350,8 +353,6 @@ It is for this reason that the order of suits alternates red and black suits.
   }
 
   # Wastepile to column
-  # Omit wastepile key
-  s/^q\(.\)$/\1/
   /^[awsedrf]$/ {
     y/awsedrf/0123456/
     G
@@ -545,7 +546,7 @@ literally, so it may look like a blank space depending on the code viewer.
   s/\([^ ][♠♣]\)/[107;30m\1[42;97m/g
 
   # Stacks
-  s/\./../
+  s/\./../g
   # Write things out like this because I get an illegal byte sequence otherwise
   s/-/[44;97m--[42;97m/g
   s/=/[44;97m==[42;97m/g
