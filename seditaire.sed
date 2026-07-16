@@ -82,7 +82,7 @@
 # This software was partly inspired by
 # [sedtris](https://github.com/uuner/sedtris) by Julia Jomantaite, the games on
 # [sed.sf.net](https://sed.sourceforge.io/#gamez), and the
-# [cellular automaton implementation](https://github.com/Circiter/elementary-ca-in-sed).
+# [cellular automaton implementation](https://github.com/Circiter/elementary-ca-in-sed)
 # by Circiter. The license is inspired by the
 # [LIMERICK Poetic License](https://github.com/alexgenaud/Poetic-License) by
 # Alexander Genaud.
@@ -90,7 +90,7 @@
 # Line-by-line documentation
 # --------------------------
 #
-# As described above, the first input is treated differently.
+# As mentioned above, the first input is treated differently.
 #
 1 !b play
 1 {
@@ -107,9 +107,9 @@
 #
 # Using the cellular automaton's last bit as a pseudo-random binary generator,
 # we shuffle the deck using reverse riffle shuffling: specifically, we use the
-# bit to randomly split the deck in two, and then recombine the two halves. We
-# shuffle 8 times, which is roughly the recommended amount of shuffling. The
-# string that we maintain in the pattern space is of the form (without the
+# bits to randomly split the deck in two, and then recombine the two halves. We
+# shuffle 8 times, which is roughly the recommended amount of shuffling[^1].
+# The string that we maintain in the pattern space is of the form (without the
 # newlines)
 # 
 # >     <automaton rules>~
@@ -216,6 +216,9 @@
   x
   s/^[^~]*~/~/
   x
+
+  # DEBUG: log input
+  # w seditaire.log
 #
 # #### Non-move commands
 #
@@ -259,19 +262,20 @@
 #
 # > `abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM`
 #
-# A card can be put on top of another in a foundation if the former is the
-# preceding character in the same substring. A card can be put on top of
-# another in a column if the former is 12 or 40 characters after the latter.
-# It is for this reason that the order of suits alternates red and black suits.
+# A card can be put on top of another in a foundation if the former directly
+# precedes the latter. A card can be put on top of another in a column if the
+# former is 12 or 40 characters after the latter. It is for this reason that
+# the order of suits alternates red and black suits.
 #
   # Optionally remap keys here
   # y/xxxxxxxxxxxxxx/'qawsedefgzxcv/
-
-  # DEBUG: log input
-  # w seditaire.log
-
-  # Save first the two characters of input (removing `~`s) to hold space in
-  # case we need to report it back to the player
+#
+# Before processing the move, we save the first two characters of input
+# (removing `~`s) to the hold space in case we need to report it back to the
+# player. The reason we truncate the input is that our message should be 18
+# characters or fewer in order to avoid the risk of covering cards when
+# displayed.
+#
   s/~//g
   s/^\(..\)\(..*\)$/\1…/
   H
@@ -442,7 +446,7 @@
   /f6m.*f7z.*f8M.*f9Z/ {
     s/^[^~]*~/[107;91mWin![0m~/
   }
-  # Remove saved command
+  # Remove saved input
   s/\n.*$//
   # DEBUG: log game state
   # w seditaire.log
@@ -451,6 +455,10 @@
 #
 # #### Step 1: transform game state in pattern space
 #
+# For each pile of cards, we determine the sprites that will be added to the
+# display. These sprites are encoded by single character *sprite codes*, which
+# will later be replaced by the actual sprites.
+#
   # Strip message, seed, and matching pattern
   s/^[^~]*~\(.*\)s1.*$/\1/
   # Foundations: empty foundations are given their own codes `6`-`9`.
@@ -458,7 +466,7 @@
   s/f\([6-9]\)~/f\1\1~/g
   # Columns: empty columns are marked
   s/\(h.~v.\)~/\10~/g
-  # Hidden columns: count by threes
+  # Hidden columns: group by threes
   s/\(h[0-6]\)[a-zA-Z]\{3\}/\13/g
   s/\(h[0-6][0-6]*\)[a-zA-Z]\{3\}/\13/g
   s/\(h[0-6][0-6]*\)[a-zA-Z]\{2\}/\12/g
@@ -482,9 +490,6 @@
 #
 # #### Step 3: Fill in display with sprite codes
 #
-# We insert single-character codes that will later be replaced by the actual
-# sprites.
-#
   # Stock
   s/ss\(.*\)s0\(.\)~/\2\1/
   # Wastepile: take first three in reverse order
@@ -506,9 +511,14 @@
 #
 # Sprites are colored using [ANSI escape codes](https://en.wikipedia.org/wiki/ANSI_escape_code#Colors).
 # For them to work in `sed`, the escape character `\033` has to be written
-# literally, so it may look like a blank space depending on the code viewer.
+# literally as ``, which may look like a blank space, depending on the code
+# viewer.
 #
-  # Translate digits (stacks & empty foundations)
+# **Side note:** I chose to represent the 10 cards by Cyrillic character `Ю`. If
+# this does not render well, or just bothers you, you can consider the Roman
+# alternative `X`.
+#
+  # Translate digit sprite codes (stacks & empty foundations)
   y/012346789/.-=≡#♥♠♦♣/
 
   # Cards
@@ -574,3 +584,15 @@
 # ```sh
 # sed '/^##     /!d;//s///' seditaire.sed > LICENSE
 # ```
+#
+# [^1]: See the [Wikipedia article](https://en.wikipedia.org/wiki/Gilbert%E2%80%93Shannon%E2%80%93Reeds_model)
+#   for a general reference about the model for riffle shuffling and some
+#   heuristics for doing 7 shuffles. I chose to do 8 because our source of RNG
+#   is not so good, and I'm also not sure why a TV distance of ~1/3 is
+#   considered good enough.  
+#   Regarding the randomness of Rule 30 on a cellular automaton whose cells
+#   wrap around, I was not able to find a good reference. The effect of the
+#   implementation seems good (read: random) enough, though. And the number of
+#   Solitaire games that one plays in a lifetime is surely insignificant
+#   compared to 52!, so algorithm that is not likely to repeat itself should be
+#   good enough, even if it is not so uniformly random.
