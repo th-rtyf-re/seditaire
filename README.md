@@ -91,11 +91,11 @@ Line-by-line documentation
 
 As mentioned above, the first input is treated differently.
 
-
 ```sed
 1 !b play
 1 {
 ```
+
 ### Pseudo-RNG
 
 To obtain a pseudo-random deck, we use Wolfram's elementary cellular
@@ -122,7 +122,6 @@ newlines)
 
 See [Game state encoding](#game-state-encoding) for details about how the
 deck of cards is encoded.
-
 
 ```sed
   # Set seed from alphanumeric input, or fix seed if empty input
@@ -167,6 +166,7 @@ deck of cards is encoded.
     s/>..~~\([^~]*\)~\([^~]*\)~\([^~]*\)-$/~\1\2~~~\3/
   t loops
 ```
+
 ### Game state encoding
 
 The game state is stored in a string as follows (without the newlines):
@@ -192,7 +192,6 @@ example, `s` corresponds to the 6 of spades. See
 [Move commands](#move-commands) for details about the matching pattern and
 the suit order.
 
-
 ```sed
   # Keep only shuffled deck and seed
   G
@@ -206,6 +205,7 @@ the suit order.
   s/\(.*\)~\([^~]*\)~\([^~]*\)$/~f6~f7~f8~f9~\1~s0\2~w0~s1\3~m0abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM/
   b display
 ```
+
 ### Player command parsing
 
 The player inputs commands. These commands are either moves or not. Non-moves
@@ -227,6 +227,7 @@ In this version of Klondike,
   # DEBUG: log input
   # w seditaire.log
 ```
+
 #### Non-move commands
 
 They are `quit`, `new`, `help`, and the empty command. In particular, `new`
@@ -263,6 +264,7 @@ increments the binary seed in order to generate a new game.
     b display
   }
 ```
+
 #### Move commands
 
 In order to figure out if a card can be stacked on top of another card (e.g.
@@ -276,17 +278,16 @@ precedes the latter. A card can be put on top of another in a column if the
 former is 12 or 40 characters after the latter. It is for this reason that
 the order of suits alternates red and black suits.
 
-
 ```sed
   # Optionally remap keys here
   # y/xxxxxxxxxxxxxx/'qawsedefgzxcv/
 ```
+
 Before processing the move, we save the first two characters of input
 (removing `~`s) to the hold space in case we need to report it back to the
 player. The reason we truncate the input is that our message should be 18
 characters or fewer in order to avoid the risk of covering cards when
 displayed.
-
 
 ```sed
   s/~//g
@@ -416,6 +417,7 @@ displayed.
     b fallback
   }
 ```
+
 #### Miscellaneous code blocks
 
 Fallback case: either a move failed or it was never successfully parsed.
@@ -427,6 +429,7 @@ Restore game state from hold space and add message
   s/^\(.*\)\n\(.*\)$/[33mInvalid move: \2[0m\1/
   b display
 ```
+
 Check if a move leaves a column with no visible card on top, and flip a card
 if needed.
 
@@ -435,6 +438,7 @@ if needed.
   s/\(~h[^~][^~]*\)\([^~]\)\(~v.\)~/\1\3\2~/
   b display
 ```
+
 ### Game display
 
 The display looks something like this:
@@ -472,12 +476,12 @@ player hits `<enter>`.
   # Copy game state to hold space
   h
 ```
+
 #### Step 1: transform game state in pattern space
 
 For each pile of cards, we determine the sprites that will be added to the
 display. These sprites are encoded by single character *sprite codes*, which
 will later be replaced by the actual sprites.
-
 
 ```sed
   # Strip message, seed, and matching pattern
@@ -501,8 +505,8 @@ will later be replaced by the actual sprites.
   s/s0[a-zA-Z]\{3\}~/s03~/
   s/s0[a-zA-Z]\{4\}[^~]*~/s04~/
 ```
-#### Step 2: Add display on top of pattern space
 
+#### Step 2: Add display on top of pattern space
 
 ```sed
   # Last row
@@ -511,8 +515,8 @@ will later be replaced by the actual sprites.
   s/^/                                ~  ss  c0 c1 c2 c3 c4 c5 c6  f6  ~  ww  c0 c1 c2 c3 c4 c5 c6  f7  ~  ww  c0 c1 c2 c3 c4 c5 c6  f8  ~  ww  c0 c1 c2 c3 c4 c5 c6  f9  ~==========/
   s/=/      c0 c1 c2 c3 c4 c5 c6      ~/g
 ```
-#### Step 3: Fill in display with sprite codes
 
+#### Step 3: Fill in display with sprite codes
 
 ```sed
   # Stock
@@ -532,6 +536,7 @@ will later be replaced by the actual sprites.
   s/c[0-6] /   /g
   s/c[0-6]~//g
 ```
+
 #### Step 4: Render sprites
 
 Sprites are colored using [ANSI escape codes](https://en.wikipedia.org/wiki/ANSI_escape_code#Colors).
@@ -542,7 +547,6 @@ viewer.
 **Side note:** I chose to represent the 10 cards by Cyrillic character `Ю`. If
 this does not render well, or just bothers you, you can consider the Roman
 alternative `X`.
-
 
 ```sed
   # Translate digit sprite codes (stacks & empty foundations)
@@ -568,8 +572,8 @@ alternative `X`.
   # Empty foundations
   s/ \([♥♠♦♣]\)/ .\1/g
 ```
-#### Step 5: Final touches
 
+#### Step 5: Final touches
 
 ```sed
   # Display command keys
@@ -597,6 +601,7 @@ alternative `X`.
   1 !s/^/[1A[2K[16A/
   p
 ```
+
 About this repository
 ---------------------
 
@@ -606,7 +611,9 @@ This [README](README.md) was generated from the source file
 [`seditaire.sed`](seditaire.sed) by the following shell command:
 ```sh
 sed '1d;/^#/!{H;d;}
-s///;/^#* /{s///;H;s/.*//;x;s/..*\n/\n```sed&```\n/;s/\n//;}' seditaire.sed > README.md
+s///;s/^#* //;H;s/.*//;x;s/..*\n/\
+```sed&```\
+/;s/\n//' seditaire.sed > README.md
 ```
 
 The [license](LICENSE) was generated by the following shell command:
