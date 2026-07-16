@@ -292,6 +292,9 @@
     }
   }
 
+  # Omit wastepile key
+  s/^q\(.\)$/\1/
+  
   # Wastepile to foundation
   /^[gzxvc]$/ {
     # Translate player codes and find which foundation
@@ -339,8 +342,6 @@
   }
 
   # Wastepile to column
-  # Omit wastepile key
-  s/^q\(.\)$/\1/
   /^[awsedrf]$/ {
     y/awsedrf/0123456/
     G
