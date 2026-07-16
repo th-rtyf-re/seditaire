@@ -569,7 +569,8 @@
   s/~/\
 /g
 
-  # Move cursor up if not first move
+  # Move cursor up: 1 line for the first input, more for following inputs
+  1 s/^/[1A/
   1 !s/^/[1A[2K[16A/
   p
 #
