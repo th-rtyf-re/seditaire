@@ -520,7 +520,7 @@
   s/\([^ ][♠♣]\)/[107;30m\1[42;97m/g
 
   # Stacks
-  s/\./../
+  s/\./../g
   # Write things out like this because I get an illegal byte sequence otherwise
   s/-/[44;97m--[42;97m/g
   s/=/[44;97m==[42;97m/g
