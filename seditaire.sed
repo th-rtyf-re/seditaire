@@ -6,7 +6,7 @@
 # Seditaire is, or aims to be, a POSIX-compliant terminal interface for playing
 # [Klondike Solitaire](https://en.wikipedia.org/wiki/Klondike_(solitaire)).
 #
-# ![demo of Seditaire](demo.png)
+# <p align="center"><img src="demo.png" alt="demo of Seditaire" width="400" /></p>
 #
 # How to play
 # -----------
