@@ -99,7 +99,7 @@ Line-by-line documentation
 We now go through the code, line by line.
 
 As mentioned above ([Running the game](#running-the-game)), the first input
-is treated differently. The rest of the inputs jump to the `:play` line
+is treated differently. The rest of the inputs jump to the `:play` label
 ([Player command parsing](#player-command-parsing)).
 
 ```sed
@@ -110,13 +110,13 @@ is treated differently. The rest of the inputs jump to the `:play` line
 ### Pseudo-RNG
 
 To obtain a pseudo-randomly shuffled deck, we use Wolfram's elementary
-cellular automaton Rule 30. The implementation (in `:setup`) is inspired by
-that of
+cellular automaton [Rule 30](https://en.wikipedia.org/wiki/Rule_30). The
+implementation (in `:setup`) is inspired by that of
 [Circiter on GitHub](https://github.com/Circiter/elementary-ca-in-sed);
 in particular we are using a version where the cells wrap around. The seed to
 the automaton is the player's first input; a suggested seed is the `date +%s`
-command. The seed is then roughly translated into a *binary seed*, as
-implemented below.
+command (see [Running the game](#running-the-game)). The seed is then roughly
+translated into a *binary seed*, as implemented below.
 
 Using the cellular automaton's last bit as a pseudo-random binary generator,
 we shuffle the deck using reverse riffle shuffling: specifically, we use the
@@ -125,12 +125,12 @@ shuffle 8 times, which is roughly the recommended amount of shuffling[^1].
 The string that we maintain in the pattern space is of the form (without the
 newlines)
 
->     <automaton rules>~
->     <binary seed>~
->     <deck>~      # consisting of characters a-z and A-Z
->     <1st half>~  # initially empty
->     <2nd half>~  # initially empty
->     <tally>      # decremented after every successful shuffle
+>     <automaton rules>
+>     ~<cells>      # initially the binary seed
+>     ~<deck>~      # consisting of characters a-z and A-Z
+>     ~<1st half>   # initially empty
+>     ~<2nd half>   # initially empty
+>     ~<tally>      # decremented after every successful shuffle
 
 See [Game state encoding](#game-state-encoding) for details about how the
 deck of cards is encoded.
