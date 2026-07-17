@@ -321,7 +321,7 @@
     # Translate player codes and find which foundation
     y/zxcv/6789/
     G
-    s/\n//g
+    s/\n//
     s/^g\(.*w0\)\([a-m]\)/6\1\2/
     s/^g\(.*w0\)\([n-z]\)/7\1\2/
     s/^g\(.*w0\)\([A-M]\)/8\1\2/
@@ -344,7 +344,7 @@
     # Translate player keys and find which foundation
     y/awsedrfzxcv/01234566789/
     G
-    s/\n//g
+    s/\n//
     s/^\([0-6]\)g\(.*v\1[^~]*\)\([a-m]\)~/\16\2\3~/
     s/^\([0-6]\)g\(.*v\1[^~]*\)\([n-z]\)~/\17\2\3~/
     s/^\([0-6]\)g\(.*v\1[^~]*\)\([A-M]\)~/\18\2\3~/
@@ -366,7 +366,7 @@
   /^[awsedrf]$/ {
     y/awsedrf/0123456/
     G
-    s/\n//g
+    s/\n//
     # If column not empty: use matching pattern
     /^\([0-6]\)\(.*v\1[^~]*\)\([^~]\)\(.*w0\)\([^~]\)\(.*m0.*\3.\{12\}\(.\{28\}\)*\5.*~\)/ {
       s//\2\3\5\4\6/
@@ -384,7 +384,7 @@
   /^[zxcv][awsedrf]$/ {
     y/awsedrfzxcv/01234566789/
     G
-    s/\n//g
+    s/\n//
     # If column not empty: use matching pattern
     /^\([6-9]\)\([0-6]\)\(.*f\1\)\([^~]\)\(.*v\2[^~]*\)\([^~]\)\(.*m0.*\6.\{12\}\(.\{28\}\)*\4.*~\)/ {
       s//\3\5\6\4\7/
@@ -402,7 +402,7 @@
   /^[awsedrf]\{2\}$/ {
     y/awsedrf/0123456/
     G
-    s/\n//g
+    s/\n//
     # Move left to right, normal case: use matching pattern
     /^\([0-6]\)\([0-6]\)\(.*v\1[^~]*\)\([^~]\)\([^~]*\)\(.*v\2[^~]*\)\([^~]\)\(~.*m0.*\7.\{12\}\(.\{28\}\)*\4.*~\)/ {
       s//\3\6\7\4\5\8/
@@ -473,7 +473,7 @@
     s/^[^~]*~/[107;91mWin![0m~/
   }
   # Remove saved input
-  s/~[^~]*$/~/
+  s/\n.*//
   # DEBUG: log game state
   # w seditaire.log
   # Copy game state to hold space
