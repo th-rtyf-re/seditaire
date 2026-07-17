@@ -14,7 +14,7 @@ How to play
 
 Running Seditaire can be as simple as
 ```sh
-sed -nf seditaire.sed
+sed -f seditaire.sed
 ```
 in a terminal window of size at least 32×18. As with most `sed` games, you
 need to enter a first input before the game can start. This first input will
@@ -25,16 +25,16 @@ A-Z, and 0-9).
 A recommended alternative is to use the `date` builtin to generate your seed
 as follows:
 ```sh
-sed -ne `date +1s/^$/%s/` -f seditaire.sed
+sed -e `date +1s/^$/%s/` -f seditaire.sed
 ```
 
 Other options include using `awk`'s `srand()` and `rand()` functions:
 ```sh
-sed -ne `awk 'BEGIN{srand();printf"s/^$/%i/",rand()*100000000}'` -f seditaire.sed
+sed -e `awk 'BEGIN{srand();printf"s/^$/%i/",rand()*100000000}'` -f seditaire.sed
 ```
 or `bash`'s `$RANDOM` function:
 ```sh
-sed -ne s/^$/$RANDOM/ -f seditaire.sed
+sed -e s/^$/$RANDOM/ -f seditaire.sed
 ```
 (but this last option is not POSIX-compliant).
 
@@ -247,6 +247,8 @@ increments the binary seed in order to generate a new game.
 
 ```sed
   /^quit$/{
+    # clear pattern space and move cursor up
+    s/.*/[1A/
     q
   }
 
@@ -614,8 +616,10 @@ alternative `X`.
   # Move cursor up: 1 line for the first input, more for following inputs
   1 s/^/[1A/
   1 !s/^/[1A[2K[16A/
-  p
 ```
+
+Once reaching the end of the file, the display string is copied to the
+terminal.
 
 About this repository
 ---------------------
@@ -632,7 +636,8 @@ sed 's/^##     //;t
 d' seditaire.sed > LICENSE
 ```
 
-[^1]: See the [Wikipedia article](https://en.wikipedia.org/wiki/Gilbert%E2%80%93Shannon%E2%80%93Reeds_model)
+[^1]: See this
+  [Wikipedia article](https://en.wikipedia.org/wiki/Gilbert%E2%80%93Shannon%E2%80%93Reeds_model)
   for a general reference about the model for riffle shuffling and some
   heuristics for doing 7 shuffles. I chose to do 8 because our source of RNG
   is not so good, and I'm also not sure why a TV distance of ~1/3 is
