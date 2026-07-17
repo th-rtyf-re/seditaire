@@ -194,6 +194,7 @@
 # >     ~w0<reverse card list>  # wastepile
 # >     ~s1<binary seed>        # seed for initial shuffle
 # >     ~m0<matching pattern>   # used when validating moves
+# >     ~<truncated input>      # used to report back to the player
 #
 # Cards are encoded by the letters `a-z` and `A-Z`, in lexicographic order by
 # suit then value. The suits are ordered: heart, spade, diamond, club. For
@@ -210,7 +211,7 @@
   s/\([^0-9~]*\)\([^0-9~]\)\([0-9]\)/h\3\1~v\3\2~/g
 
   # Initialize the rest of the game state
-  s/\(.*\)~\([^~]*\)~\([^~]*\)$/~f6~f7~f8~f9~\1~s0\2~w0~s1\3~m0abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM/
+  s/\(.*\)~\([^~]*\)~\([^~]*\)$/~f6~f7~f8~f9~\1~s0\2~w0~s1\3~m0abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM~/
   b display
 #
 # ### Player command parsing
@@ -320,17 +321,17 @@
     # Translate player codes and find which foundation
     y/zxcv/6789/
     G
-    s/\n//
+    s/\n//g
     s/^g\(.*w0\)\([a-m]\)/6\1\2/
     s/^g\(.*w0\)\([n-z]\)/7\1\2/
     s/^g\(.*w0\)\([A-M]\)/8\1\2/
     s/^g\(.*w0\)\([N-Z]\)/9\1\2/
-    # If foundation not empty
-    /^\([6-9]\)\(.*f\1\)\([^~]\)\(.*w0\)\([^~]\)\(.*m0.*\3\5\)/ {
+    # If foundation not empty: use matching pattern
+    /^\([6-9]\)\(.*f\1\)\([^~]\)\(.*w0\)\([^~]\)\(.*m0.*\3\5.*~\)/ {
       s//\2\5\3\4\6/
       b display
     }
-    # If foundation empty
+    # If foundation empty: source card must be an Ace
     /^\([6-9]\)\(.*f\1\)\(~.*w0\)\([anAN]\)/ {
       s//\2\4\3/
       b display
@@ -343,13 +344,13 @@
     # Translate player keys and find which foundation
     y/awsedrfzxcv/01234566789/
     G
-    s/\n//
+    s/\n//g
     s/^\([0-6]\)g\(.*v\1[^~]*\)\([a-m]\)~/\16\2\3~/
     s/^\([0-6]\)g\(.*v\1[^~]*\)\([n-z]\)~/\17\2\3~/
     s/^\([0-6]\)g\(.*v\1[^~]*\)\([A-M]\)~/\18\2\3~/
     s/^\([0-6]\)g\(.*v\1[^~]*\)\([N-Z]\)~/\19\2\3~/
     # If foundation not empty: use matching pattern
-    /^\([0-6]\)\([6-9]\)\(.*f\2\)\([^~]\)\(.*v\1[^~]*\)\([^~]\)\(.*m0.*\4\6\)/ {
+    /^\([0-6]\)\([6-9]\)\(.*f\2\)\([^~]\)\(.*v\1[^~]*\)\([^~]\)\(.*m0.*\4\6.*~\)/ {
       s//\3\6\4\5\7/
       b colcheck
     }
@@ -365,9 +366,9 @@
   /^[awsedrf]$/ {
     y/awsedrf/0123456/
     G
-    s/\n//
+    s/\n//g
     # If column not empty: use matching pattern
-    /^\([0-6]\)\(.*v\1[^~]*\)\([^~]\)\(.*w0\)\([^~]\)\(.*m0.*\3.\{12\}\(.\{28\}\)*\5\)/ {
+    /^\([0-6]\)\(.*v\1[^~]*\)\([^~]\)\(.*w0\)\([^~]\)\(.*m0.*\3.\{12\}\(.\{28\}\)*\5.*~\)/ {
       s//\2\3\5\4\6/
       b display
     }
@@ -383,9 +384,15 @@
   /^[zxcv][awsedrf]$/ {
     y/awsedrfzxcv/01234566789/
     G
-    s/\n//
-    /^\([6-9]\)\([0-6]\)\(.*f\1\)\([^~]\)\(.*v\2[^~]*\)\([^~]\)\(.*m0.*\6.\{12\}\(.\{28\}\)*\4\)/ {
+    s/\n//g
+    # If column not empty: use matching pattern
+    /^\([6-9]\)\([0-6]\)\(.*f\1\)\([^~]\)\(.*v\2[^~]*\)\([^~]\)\(.*m0.*\6.\{12\}\(.\{28\}\)*\4.*~\)/ {
       s//\3\5\6\4\7/
+      b display
+    }
+    # If column empty: source card must be a King
+    /^\([6-9]\)\([0-6]\)\(.*f\1\)\([mzMZ]\)\(.*v\2\)\(~.*w0\)/ {
+      s//\3\5\4\6/
       b display
     }
     b fallback
@@ -395,14 +402,14 @@
   /^[awsedrf]\{2\}$/ {
     y/awsedrf/0123456/
     G
-    s/\n//
+    s/\n//g
     # Move left to right, normal case: use matching pattern
-    /^\([0-6]\)\([0-6]\)\(.*v\1[^~]*\)\([^~]\)\([^~]*\)\(.*v\2[^~]*\)\([^~]\)\(~.*m0.*\7.\{12\}\(.\{28\}\)*\4\)/ {
+    /^\([0-6]\)\([0-6]\)\(.*v\1[^~]*\)\([^~]\)\([^~]*\)\(.*v\2[^~]*\)\([^~]\)\(~.*m0.*\7.\{12\}\(.\{28\}\)*\4.*~\)/ {
       s//\3\6\7\4\5\8/
       b colcheck
     }
     # Move right to left, normal case: use matching pattern
-    /^\([0-6]\)\([0-6]\)\(.*v\2[^~]*\)\([^~]\)\(~.*v\1[^~]*\)\([^~]\)\([^~]*\)\(.*m0.*\4.\{12\}\(.\{28\}\)*\6\)/ {
+    /^\([0-6]\)\([0-6]\)\(.*v\2[^~]*\)\([^~]\)\(~.*v\1[^~]*\)\([^~]\)\([^~]*\)\(.*m0.*\4.\{12\}\(.\{28\}\)*\6.*~\)/ {
       s//\3\4\6\7\5\8/
       b colcheck
     }
@@ -466,7 +473,7 @@
     s/^[^~]*~/[107;91mWin![0m~/
   }
   # Remove saved input
-  s/\n.*$//
+  s/~[^~]*$/~/
   # DEBUG: log game state
   # w seditaire.log
   # Copy game state to hold space
