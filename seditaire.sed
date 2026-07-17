@@ -17,10 +17,11 @@
 # ```sh
 # sed -nf seditaire.sed
 # ```
-# As with most `sed` games, you need to enter a first input before the game can
-# start. This first input will be the seed for shuffling the deck; an empty
-# seed will always give the same game. The seed works best when consisting of
-# alphanumeric characters (a-z, A-Z, and 0-9).
+# in a terminal window of size at least 32×18. As with most `sed` games, you
+# need to enter a first input before the game can start. This first input will
+# be the seed for shuffling the deck; an empty seed will always give the same
+# game. The seed works best when consisting of alphanumeric characters (a-z,
+# A-Z, and 0-9).
 #
 # A recommended alternative is to use the `date` builtin to generate your seed
 # as follows:
@@ -36,7 +37,7 @@
 # ```sh
 # sed -ne s/^$/$RANDOM/ -f seditaire.sed
 # ```
-# (but this latter option is no longer POSIX-compliant).
+# (but this last option is not POSIX-compliant).
 #
 # ### Gameplay
 #
@@ -59,6 +60,8 @@
 #   - `awsedrf` for the seven columns.
 #   - `zxcv` for the foundations. You may also use `g` when moving a card to
 #     a foundation pile to automatically detect its suit.
+#
+# and then hit `<enter>`.
 #
 # ### Remapping keys
 #
@@ -98,7 +101,7 @@
 #
 # As mentioned above ([Running the game](#running-the-game)), the first input
 # is treated differently. The rest of the inputs jump to the `:play` line
-# ([Player command parsing](#player-command-parsing))
+# ([Player command parsing](#player-command-parsing)).
 #
 1 !b play
 1 {
@@ -228,7 +231,7 @@
   x
 
   # DEBUG: log input
-  w seditaire.log
+  # w seditaire.log
 #
 # #### Non-move commands
 #
@@ -463,7 +466,7 @@
   # Remove saved input
   s/\n.*$//
   # DEBUG: log game state
-  w seditaire.log
+  # w seditaire.log
   # Copy game state to hold space
   h
 #
