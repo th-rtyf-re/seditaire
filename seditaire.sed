@@ -4,7 +4,8 @@
 # =======================================
 #
 # Seditaire is, or aims to be, a POSIX-compliant terminal interface for playing
-# [Klondike Solitaire](https://en.wikipedia.org/wiki/Klondike_(solitaire)).
+# [Klondike Solitaire](https://en.wikipedia.org/wiki/Klondike_(solitaire)). It
+# is written entirely in `sed`.
 #
 # <p align="center"><img src="demo.png" alt="demo of Seditaire" width="400" /></p>
 #
@@ -172,7 +173,7 @@
     s/0>..~\([a-zA-Z]\)\([^~]*~\)/0~\2\1/
     s/1>..~\([a-zA-Z]\)\([^~]*~[^~]*~\)/1~\2\1/
   t loops
-    # recombine both halves of the deck
+    # Recombine both halves of the deck
     s/>..~~\([^~]*\)~\([^~]*\)~\([^~]*\)-$/~\1\2~~~\3/
   t loops
 #
@@ -321,11 +322,10 @@
     # Translate player codes and find which foundation
     y/zxcv/6789/
     G
-    s/\n//
-    s/^g\(.*w0\)\([a-m]\)/6\1\2/
-    s/^g\(.*w0\)\([n-z]\)/7\1\2/
-    s/^g\(.*w0\)\([A-M]\)/8\1\2/
-    s/^g\(.*w0\)\([N-Z]\)/9\1\2/
+    s/^g\n\(.*w0\)\([a-m]\)/6\1\2/
+    s/^g\n\(.*w0\)\([n-z]\)/7\1\2/
+    s/^g\n\(.*w0\)\([A-M]\)/8\1\2/
+    s/^g\n\(.*w0\)\([N-Z]\)/9\1\2/
     # If foundation not empty: use matching pattern
     /^\([6-9]\)\(.*f\1\)\([^~]\)\(.*w0\)\([^~]\)\(.*m0.*\3\5.*~\)/ {
       s//\2\5\3\4\6/
@@ -344,11 +344,10 @@
     # Translate player keys and find which foundation
     y/awsedrfzxcv/01234566789/
     G
-    s/\n//
-    s/^\([0-6]\)g\(.*v\1[^~]*\)\([a-m]\)~/\16\2\3~/
-    s/^\([0-6]\)g\(.*v\1[^~]*\)\([n-z]\)~/\17\2\3~/
-    s/^\([0-6]\)g\(.*v\1[^~]*\)\([A-M]\)~/\18\2\3~/
-    s/^\([0-6]\)g\(.*v\1[^~]*\)\([N-Z]\)~/\19\2\3~/
+    s/^\([0-6]\)g\n\(.*v\1[^~]*\)\([a-m]\)~/\16\2\3~/
+    s/^\([0-6]\)g\n\(.*v\1[^~]*\)\([n-z]\)~/\17\2\3~/
+    s/^\([0-6]\)g\n\(.*v\1[^~]*\)\([A-M]\)~/\18\2\3~/
+    s/^\([0-6]\)g\n\(.*v\1[^~]*\)\([N-Z]\)~/\19\2\3~/
     # If foundation not empty: use matching pattern
     /^\([0-6]\)\([6-9]\)\(.*f\2\)\([^~]\)\(.*v\1[^~]*\)\([^~]\)\(.*m0.*\4\6.*~\)/ {
       s//\3\6\4\5\7/
@@ -366,14 +365,13 @@
   /^[awsedrf]$/ {
     y/awsedrf/0123456/
     G
-    s/\n//
     # If column not empty: use matching pattern
-    /^\([0-6]\)\(.*v\1[^~]*\)\([^~]\)\(.*w0\)\([^~]\)\(.*m0.*\3.\{12\}\(.\{28\}\)*\5.*~\)/ {
+    /^\([0-6]\)\n\(.*v\1[^~]*\)\([^~]\)\(.*w0\)\([^~]\)\(.*m0.*\3.\{12\}\(.\{28\}\)*\5.*~\)/ {
       s//\2\3\5\4\6/
       b display
     }
     # If column empty: source card must be a King
-    /^\([0-6]\)\(.*v\1\)\(~.*w0\)\([mzMZ]\)/ {
+    /^\([0-6]\)\n\(.*v\1\)\(~.*w0\)\([mzMZ]\)/ {
       s//\2\4\3/
       b display
     }
@@ -384,14 +382,13 @@
   /^[zxcv][awsedrf]$/ {
     y/awsedrfzxcv/01234566789/
     G
-    s/\n//
     # If column not empty: use matching pattern
-    /^\([6-9]\)\([0-6]\)\(.*f\1\)\([^~]\)\(.*v\2[^~]*\)\([^~]\)\(.*m0.*\6.\{12\}\(.\{28\}\)*\4.*~\)/ {
+    /^\([6-9]\)\([0-6]\)\n\(.*f\1\)\([^~]\)\(.*v\2[^~]*\)\([^~]\)\(.*m0.*\6.\{12\}\(.\{28\}\)*\4.*~\)/ {
       s//\3\5\6\4\7/
       b display
     }
     # If column empty: source card must be a King
-    /^\([6-9]\)\([0-6]\)\(.*f\1\)\([mzMZ]\)\(.*v\2\)\(~.*w0\)/ {
+    /^\([6-9]\)\([0-6]\)\n\(.*f\1\)\([mzMZ]\)\(.*v\2\)\(~.*w0\)/ {
       s//\3\5\4\6/
       b display
     }
@@ -402,24 +399,23 @@
   /^[awsedrf]\{2\}$/ {
     y/awsedrf/0123456/
     G
-    s/\n//
     # Move left to right, normal case: use matching pattern
-    /^\([0-6]\)\([0-6]\)\(.*v\1[^~]*\)\([^~]\)\([^~]*\)\(.*v\2[^~]*\)\([^~]\)\(~.*m0.*\7.\{12\}\(.\{28\}\)*\4.*~\)/ {
+    /^\([0-6]\)\([0-6]\)\n\(.*v\1[^~]*\)\([^~]\)\([^~]*\)\(.*v\2[^~]*\)\([^~]\)\(~.*m0.*\7.\{12\}\(.\{28\}\)*\4.*~\)/ {
       s//\3\6\7\4\5\8/
       b colcheck
     }
     # Move right to left, normal case: use matching pattern
-    /^\([0-6]\)\([0-6]\)\(.*v\2[^~]*\)\([^~]\)\(~.*v\1[^~]*\)\([^~]\)\([^~]*\)\(.*m0.*\4.\{12\}\(.\{28\}\)*\6.*~\)/ {
+    /^\([0-6]\)\([0-6]\)\n\(.*v\2[^~]*\)\([^~]\)\(~.*v\1[^~]*\)\([^~]\)\([^~]*\)\(.*m0.*\4.\{12\}\(.\{28\}\)*\6.*~\)/ {
       s//\3\4\6\7\5\8/
       b colcheck
     }
     # Move left to right, empty target: source card must be a King
-    /^\([0-6]\)\([0-6]\)\(.*v\1[^~]*\)\([mzMZ]\)\([^~]*\)\(.*v\2\)\(~\)/ {
+    /^\([0-6]\)\([0-6]\)\n\(.*v\1[^~]*\)\([mzMZ]\)\([^~]*\)\(.*v\2\)\(~\)/ {
       s//\3\6\4\5\7/
       b colcheck
     }
     # Move right to left, empty target: source card must be a King
-    /^\([0-6]\)\([0-6]\)\(.*v\2\)\(~.*v\1[^~]*\)\([mzMZ]\)\([^~]*\)/ {
+    /^\([0-6]\)\([0-6]\)\n\(.*v\2\)\(~.*v\1[^~]*\)\([mzMZ]\)\([^~]*\)/ {
       s//\3\5\6\4/
       b colcheck
     }
@@ -440,7 +436,7 @@
 # if needed.
 #
 :colcheck
-  s/\(~h[^~][^~]*\)\([^~]\)\(~v.\)~/\1\3\2~/
+  s/\([^0-9]\)\(~v.\)~/\2\1~/
   b display
 #
 # ### Game display
