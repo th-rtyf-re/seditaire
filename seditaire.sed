@@ -182,18 +182,18 @@
 # The game state is stored in a string as follows (without the newlines):
 #
 # >     <message>               # game message (if any)
-# >     ~f6<reverse card list>  # foundation for hearts
-# >     ~f7<reverse card list>  # foundation for spades
-# >     ~f8<reverse card list>  # foundation for diamonds
-# >     ~f9<reverse card list>  # foundation for clubs
-# >     ~h0<card list>          # hidden part of column 0
-# >     ~v0<card list>          # visible part of column 0
+# >     ~h1<card list>          # hidden part of column 1
+# >     ~v1<reverse card list>  # visible part of column 1
 # >     ...
-# >     ~h6<card list>          # hidden part of column 6
-# >     ~v6<card list>          # visible part of column 6
-# >     ~s0<card list>          # stock
-# >     ~w0<reverse card list>  # wastepile
-# >     ~s1<binary seed>        # seed for initial shuffle
+# >     ~h7<card list>          # hidden part of column 7
+# >     ~v7<reverse card list>  # visible part of column 7
+# >     ~h0<card list>          # stock
+# >     ~v0<reverse card list>  # wastepile
+# >     ~v8<reverse card list>  # foundation for hearts
+# >     ~v9<reverse card list>  # foundation for spades
+# >     ~v!<reverse card list>  # foundation for diamonds
+# >     ~v@<reverse card list>  # foundation for clubs
+# >     ~s0<binary seed>        # seed for initial shuffle
 # >     ~m0<matching pattern>   # used when validating moves
 # >     ~<truncated input>      # used to report back to the player
 #
@@ -208,11 +208,11 @@
   s/^.*~~\([^~]*\)~\([^~]*\)~.*\n\(.*\)$/\1\2~\3/
 
   # Deal out columns, split into hidden and visible parts
-  s/^\(.\)\(..\)\(...\)\(....\)\(.....\)\(......\)\(.......\)/\10\21\32\43\54\65\76/
+  s/^\(.\)\(..\)\(...\)\(....\)\(.....\)\(......\)\(.......\)/\11\22\33\44\55\66\77/
   s/\([^0-9~]*\)\([^0-9~]\)\([0-9]\)/h\3\1~v\3\2~/g
 
   # Initialize the rest of the game state
-  s/\(.*\)~\([^~]*\)~\([^~]*\)$/~f6~f7~f8~f9~\1~s0\2~w0~s1\3~m0abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM~/
+  s/\(.*\)~\([^~]*\)~\([^~]*\)$/~\1~h0\2~v0~v8~v9~v!~v@~s0\3~m0abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM~/
   b display
 #
 # ### Player command parsing
@@ -233,7 +233,7 @@
   x
 
   # DEBUG: log input
-  # w seditaire.log
+  w seditaire.log
 #
 # #### Non-move commands
 #
@@ -255,7 +255,7 @@
     s/.*//
     x
     # Isolate and increment game seed
-    s/^.*s1\([01]*\)~.*$/0\1/
+    s/^.*s0\([01]*\)~.*$/0\1/
     s/0\(1*\)$/2\1/
     :loopb
       s/1\(1*\)$/0\1/
@@ -273,10 +273,6 @@
   }
 #
 # #### Move commands
-#
-# Optionally remap keys here:
-#
-  # y/xxxxxxxxxxxxxx/'qawsedefgzxcv/
 #
 # Before processing moves, we save the first two characters of input (removing
 # `~`s) to the hold space in case we need to report it back to the player. The
@@ -298,125 +294,90 @@
 # former is 13 or 41 characters after the latter. It is for this reason that
 # the order of suits alternates red and black suits.
 #
+# Remap keys here:
+#
+  y/'qawsedrfgzxcv/t01234567f89!@/
+#
   # Turn
-  /^'$/ { g
+  /^t$/ {
+    g
     # Reset stock
-    /s0~/ {
-      s/s0~w0\([a-zA-Z]*\)~/s0\1~w0~/
+    /h0~/ {
+      s/h0~v0\([a-zA-Z]*\)~/h0\1~v0~/
       b display
     }
     # Turn up to 3 cards
-    /s0~/ !{
-      s/\([a-zA-Z]\)~w0/~w0\1/
-      s/\([a-zA-Z]\)~w0/~w0\1/
-      s/\([a-zA-Z]\)~w0/~w0\1/
+    /h0~/ !{
+      s/\([a-zA-Z]\)~v0/~v0\1/
+      s/\([a-zA-Z]\)~v0/~v0\1/
+      s/\([a-zA-Z]\)~v0/~v0\1/
       b display
     }
   }
 
-  # Omit wastepile key
-  s/^q\(.\)$/\1/
+  # Insert wastepile key
+  s/^.$/0&/
   
-  # Wastepile to foundation
-  /^[gzxvc]$/ {
+  # Wastepile/column to foundation
+  /^[0-7][f89!@]$/ {
     # Translate player codes and find which foundation
-    y/zxcv/6789/
+    # y/zxcv/6789/
     G
-    s/^g\n\(.*w0\)\([a-m]\)/6\1\2/
-    s/^g\n\(.*w0\)\([n-z]\)/7\1\2/
-    s/^g\n\(.*w0\)\([A-M]\)/8\1\2/
-    s/^g\n\(.*w0\)\([N-Z]\)/9\1\2/
+    s/\n//
+    s/^\(.\)f\(.*v\1[a-m]\)/\18\2/
+    s/^\(.\)f\(.*v\1[n-z]\)/\19\2/
+    s/^\(.\)f\(.*v\1[A-M]\)/\1!\2/
+    s/^\(.\)f\(.*v\1[N-Z]\)/\1@\2/
     # If foundation not empty: use matching pattern
-    /^\([6-9]\)\(.*f\1\)\([^~]\)\(.*w0\)\([^~]\)\(.*m0.*\3\5.*~\)/ {
-      s//\2\5\3\4\6/
-      b display
+    /^\(.\)\(.\)\(.*v\1\)\([^~]\)\(.*v\2\)\([^~]\)\(.*m0.*\6\4.*~\)/ {
+      s//\3\5\4\6\7/
+      b colcheck
     }
     # If foundation empty: source card must be an Ace
-    /^\([6-9]\)\(.*f\1\)\(~.*w0\)\([anAN]\)/ {
-      s//\2\4\3/
-      b display
+    /^\(.\)\(.\)\(.*v\1\)\([anAN]\)\(.*v\2\)~/ {
+      s//\3\5\4~/
+      b colcheck
     }
     b fallback
   }
 
-  # Column to foundation
-  /^[awsedrf][gzxvc]$/ {
-    # Translate player keys and find which foundation
-    y/awsedrfzxcv/01234566789/
+  # Wastepile/foundation to column
+  /^[089!@][1-7]$/ {
     G
-    s/^\([0-6]\)g\n\(.*v\1[^~]*\)\([a-m]\)~/\16\2\3~/
-    s/^\([0-6]\)g\n\(.*v\1[^~]*\)\([n-z]\)~/\17\2\3~/
-    s/^\([0-6]\)g\n\(.*v\1[^~]*\)\([A-M]\)~/\18\2\3~/
-    s/^\([0-6]\)g\n\(.*v\1[^~]*\)\([N-Z]\)~/\19\2\3~/
-    # If foundation not empty: use matching pattern
-    /^\([0-6]\)\([6-9]\)\(.*f\2\)\([^~]\)\(.*v\1[^~]*\)\([^~]\)\(.*m0.*\4\6.*~\)/ {
+    # If column not empty: use matching pattern
+    /^\(.\)\(.\)\n\(.*v\2[^~]*\)\([^~]\)\(.*v\1\)\([^~]\)\(.*m0.*\4.\{12\}\(.\{28\}\)*\6.*~\)/ {
       s//\3\6\4\5\7/
-      b colcheck
+      b display
     }
-    # If foundation empty: source card must be an Ace
-    /^\([0-6]\)\([6-9]\)\(.*f\2\)\(~.*v\1[^~]*\)\([anAN]\)/ {
+    # If column empty: source card must be a King
+    /^\(.\)\(.\)\n\(.*v\2\)\(~.*v\1\)\([mzMZ]\)/ {
       s//\3\5\4/
-      b colcheck
-    }
-    b fallback
-  }
-
-  # Wastepile to column
-  /^[awsedrf]$/ {
-    y/awsedrf/0123456/
-    G
-    # If column not empty: use matching pattern
-    /^\([0-6]\)\n\(.*v\1[^~]*\)\([^~]\)\(.*w0\)\([^~]\)\(.*m0.*\3.\{12\}\(.\{28\}\)*\5.*~\)/ {
-      s//\2\3\5\4\6/
-      b display
-    }
-    # If column empty: source card must be a King
-    /^\([0-6]\)\n\(.*v\1\)\(~.*w0\)\([mzMZ]\)/ {
-      s//\2\4\3/
-      b display
-    }
-    b fallback
-  }
-
-  # Foundation to column
-  /^[zxcv][awsedrf]$/ {
-    y/awsedrfzxcv/01234566789/
-    G
-    # If column not empty: use matching pattern
-    /^\([6-9]\)\([0-6]\)\n\(.*f\1\)\([^~]\)\(.*v\2[^~]*\)\([^~]\)\(.*m0.*\6.\{12\}\(.\{28\}\)*\4.*~\)/ {
-      s//\3\5\6\4\7/
-      b display
-    }
-    # If column empty: source card must be a King
-    /^\([6-9]\)\([0-6]\)\n\(.*f\1\)\([mzMZ]\)\(.*v\2\)\(~.*w0\)/ {
-      s//\3\5\4\6/
       b display
     }
     b fallback
   }
 
   # Column to column
-  /^[awsedrf]\{2\}$/ {
-    y/awsedrf/0123456/
+  /^[1-7]\{2\}$/ {
     G
     # Move left to right, normal case: use matching pattern
-    /^\([0-6]\)\([0-6]\)\n\(.*v\1[^~]*\)\([^~]\)\([^~]*\)\(.*v\2[^~]*\)\([^~]\)\(~.*m0.*\7.\{12\}\(.\{28\}\)*\4.*~\)/ {
-      s//\3\6\7\4\5\8/
+    /^\([1-7]\)\([1-7]\)\n\(.*v\1\)\([^~]*\)\([^~]\)\(.*v\2\)\([^~]\)\(.*m0.*\7.\{12\}\(.\{28\}\)*\5.*~\)/ {
+      s//\3\6\4\5\7\8/
       b colcheck
     }
     # Move right to left, normal case: use matching pattern
-    /^\([0-6]\)\([0-6]\)\n\(.*v\2[^~]*\)\([^~]\)\(~.*v\1[^~]*\)\([^~]\)\([^~]*\)\(.*m0.*\4.\{12\}\(.\{28\}\)*\6.*~\)/ {
-      s//\3\4\6\7\5\8/
+    /^\([1-7]\)\([1-7]\)\n\(.*v\2\)\([^~]\)\(.*v\1\)\([^~]*\)\([^~]\)\(.*m0.*\4.\{12\}\(.\{28\}\)*\7.*~\)/ {
+      s//\3\6\7\4\5\8/
       b colcheck
     }
     # Move left to right, empty target: source card must be a King
-    /^\([0-6]\)\([0-6]\)\n\(.*v\1[^~]*\)\([mzMZ]\)\([^~]*\)\(.*v\2\)\(~\)/ {
-      s//\3\6\4\5\7/
+    /^\([1-7]\)\([1-7]\)\n\(.*v\1\)\([^~]*[mzMZ]\)\(.*v\2\)~/ {
+      s//\3\5\4~/
       b colcheck
     }
     # Move right to left, empty target: source card must be a King
-    /^\([0-6]\)\([0-6]\)\n\(.*v\2\)\(~.*v\1[^~]*\)\([mzMZ]\)\([^~]*\)/ {
-      s//\3\5\6\4/
+    /^\([1-7]\)\([1-7]\)\n\(.*v\2\)\(~.*v\1\)\([^~]*[mzMZ]\)/ {
+      s//\3\5\4/
       b colcheck
     }
     b fallback
@@ -436,7 +397,7 @@
 # if needed.
 #
 :colcheck
-  s/\([^0-9]\)\(~v.\)~/\2\1~/
+  s/\([a-zA-Z]\)\(~v[1-7]\)~/\2\1~/
   b display
 #
 # ### Game display
@@ -465,13 +426,13 @@
 #
 :display
   # Win condition: replace message
-  /f6m.*f7z.*f8M.*f9Z/ {
+  /v8m.*v9z.*v!M.*v@Z/ {
     s/^[^~]*~/[107;91mWin![0m~/
   }
   # Remove saved input
   s/\n.*//
   # DEBUG: log game state
-  # w seditaire.log
+  w seditaire.log
   # Copy game state to hold space
   h
 #
@@ -482,52 +443,52 @@
 # will later be replaced by the actual sprites.
 #
   # Strip message, seed, and matching pattern
-  s/^[^~]*~\(.*\)s1.*$/\1/
-  # Foundations: empty foundations are given their own codes `6`-`9`.
-  s/\(f[6-9][^~]\)[^~]*/\1/g
-  s/f\([6-9]\)~/f\1\1~/g
+  s/^[^~]*~\(.*\)s0.*$/\1/
+  # Foundations: empty foundations are given their own codes `89!@`.
+  s/\(v[89!@][^~]\)[^~]*/\1/g
+  s/v\([89!@]\)~/v\1\1~/g
   # Columns: empty columns are marked
-  s/\(h.~v.\)~/\10~/g
+  s/\(h[1-7]~v[1-7]\)~/\10~/g
   # Hidden columns: group by threes
-  s/\(h[0-6]\)[a-zA-Z]\{3\}/\13/g
-  s/\(h[0-6][0-6]*\)[a-zA-Z]\{3\}/\13/g
-  s/\(h[0-6][0-6]*\)[a-zA-Z]\{2\}/\12/g
-  s/\(h[0-6][0-6]*\)[a-zA-Z]/\11/g
+  s/\(h[1-7][^~]*\)[^~]\{3\}/\13/g
+  s/\(h[1-7][^~3]*\)[^~3]\{3\}/\13/g
+  s/\(h[1-7][^~3]*\)[^~3]\{2\}/\12/g
+  s/\(h[1-7][^~32]*\)[^~32]/\11/g
   # Merge columns
-  s/h\([0-6]\)\([^~]*\)~v.\([^~]*\)/c\1\2\3/g
+  s/h\([1-7]\)\([^~]*\)~v.\([^~]*\)/c\1\3\2/g
   # Stock
-  s/s0~/s00~/
-  s/s0[a-zA-Z]~/s01~/
-  s/s0[a-zA-Z]\{2\}~/s02~/
-  s/s0[a-zA-Z]\{3\}~/s03~/
-  s/s0[a-zA-Z]\{4\}[^~]*~/s04~/
+  s/h0~/h00~/
+  s/h0[a-zA-Z]~/h01~/
+  s/h0[a-zA-Z]\{2\}~/h02~/
+  s/h0[a-zA-Z]\{3\}~/h03~/
+  s/h0[a-zA-Z]\{4\}[^~]*~/h04~/
 #
 # #### Step 2: Add display on top of pattern space
 #
   # Last row
-  s/^/                  c4 c5 c6      ~/
+  s/^/                  c5 c6 c7      ~/
   # Rest of rows
-  s/^/                                ~  ss  c0 c1 c2 c3 c4 c5 c6  f6  ~  ww  c0 c1 c2 c3 c4 c5 c6  f7  ~  ww  c0 c1 c2 c3 c4 c5 c6  f8  ~  ww  c0 c1 c2 c3 c4 c5 c6  f9  ~==========/
-  s/=/      c0 c1 c2 c3 c4 c5 c6      ~/g
+  s/^/                                ~  h0  c1 c2 c3 c4 c5 c6 c7  v8  ~  wp  c1 c2 c3 c4 c5 c6 c7  v9  ~  wp  c1 c2 c3 c4 c5 c6 c7  v!  ~  wp  c1 c2 c3 c4 c5 c6 c7  v@  ~==========/
+  s/=/      c1 c2 c3 c4 c5 c6 c7      ~/g
 #
 # #### Step 3: Fill in display with sprite codes
 #
   # Stock
-  s/ss\(.*\)s0\(.\)~/\2\1/
+  s/h0\(.*\)h0\(.\)~/\2\1/
   # Wastepile: take first three in reverse order
-  s/ww\(.*w0[^~]\{2\}\)\([^~]\)/\2\1/
-  s/ww\(.*w0[^~]\)\([^~]\)/\2\1/
-  s/ww\(.*w0\)\([^~]\)/\2\1/
-  s/ww/  /g
-  s/w0[^~]*~//
+  s/wp\(.*v0[^~]\{2\}\)\([^~]\)/\2\1/
+  s/wp\(.*v0[^~]\)\([^~]\)/\2\1/
+  s/wp\(.*v0\)\([^~]\)/\2\1/
+  s/wp/  /g
+  s/v0[^~]*~//
   # Foundations all in one go
-  s/f6\(.*\)f7\(.*\)f8\(.*\)f9\(.*\)f6\(.\)~f7\(.\)~f8\(.\)~f9\(.\)~/\5\1\6\2\7\3\8\4/
+  s/v8\(.*\)v9\(.*\)v!\(.*\)v@\(.*\)v8\(.\)~v9\(.\)~v!\(.\)~v@\(.\)~/\5\1\6\2\7\3\8\4/
   # Columns
   :loopc
-    s/\(c[0-6]\)\(.*\)\1\([^~ ]\)/\3\2\1/
+    s/\(c[1-7]\)\(.*\1[^~ ]*\)\([^~ ]\)~/\3\2~/
   t loopc
-  s/c[0-6] /   /g
-  s/c[0-6]~//g
+  s/c[1-7] /   /g
+  s/c[1-7]~//g
 #
 # #### Step 4: Render sprites
 #
@@ -541,7 +502,7 @@
 # alternative `X`.
 #
   # Translate digit sprite codes (stacks & empty foundations)
-  y/012346789/.-=≡#♥♠♦♣/
+  y/0123489!@/.-=≡#♥♠♦♣/
 
   # Cards
   s/\([a-m]\)/\1♥/g
