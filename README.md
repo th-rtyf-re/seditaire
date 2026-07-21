@@ -26,16 +26,16 @@ A-Z, and 0-9).
 A recommended alternative is to use the `date` builtin to generate your seed
 as follows:
 ```sh
-sed -e `date +1s/^$/%s/` -f seditaire.sed
+sed -e `date +1s/$/%s/` -f seditaire.sed
 ```
 
 Other options include using `awk`'s `srand()` and `rand()` functions:
 ```sh
-sed -e `awk 'BEGIN{srand();printf"s/^$/%i/",rand()*100000000}'` -f seditaire.sed
+sed -e `awk 'BEGIN{srand();printf"1s/$/%i/",rand()*100000000}'` -f seditaire.sed
 ```
 or `bash`'s `$RANDOM` function:
 ```sh
-sed -e s/^$/$RANDOM/ -f seditaire.sed
+sed -e 1s/$/$RANDOM/ -f seditaire.sed
 ```
 (but this last option is not POSIX-compliant).
 
