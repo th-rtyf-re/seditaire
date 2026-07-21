@@ -56,7 +56,8 @@ or a move option:
   each pile is displayed on the board:
   - `q` for the wastepile (this key may be omitted);
   - `awsedrf` for the seven columns;
-  - `zxcv` for the foundations, or `g` to automatically detect a card's suit.
+  - `zxcv` for the foundations, or `g` to automatically find the right
+    foundation.
 
 ### Remapping keys
 
@@ -65,9 +66,14 @@ keys, modify the following line in [Move commands](#move-commands)
 ```sed
 y/'qawsedrfgzxcv/t01234567f89!@/
 ```
-by substituting the first string `'qawsedrfgzxcv` with your own keys. To
-change the keys displayed on the board, modify the appropriate lines in
+by substituting the string `'qawsedrfgzxcv` with your own keys. To change the
+keys displayed on the board, modify the appropriate lines in
 [Final touches](#step-5-final-touches).
+
+### Dark mode
+
+For a "dark mode" or no color at all, uncomment the appropriate block at
+[Changing appearance](#changing-appearance).
 
 License and acknowledgements
 ----------------------------
@@ -102,13 +108,13 @@ is treated differently. The rest of the inputs jump to the `:play` label
 
 ### Pseudo-RNG
 
-To obtain a pseudo-randomly shuffled deck, we use Wolfram's elementary
-cellular automaton [Rule 30](https://en.wikipedia.org/wiki/Rule_30). The
+To pseudo-randomly shuffle the deck, we use Wolfram's elementary cellular
+automaton [Rule 30](https://en.wikipedia.org/wiki/Rule_30). The
 implementation (in `:setup`) is inspired by that of
-[Circiter on GitHub](https://github.com/Circiter/elementary-ca-in-sed);
-in particular the cells wrap around. The seed to the automaton is calculated
-from the player's first input (see [Running the game](#running-the-game))
-by roughly translating it into a *binary seed*, as implemented below.
+[Circiter](https://github.com/Circiter/elementary-ca-in-sed); in particular
+the cells wrap around. The seed to the automaton is calculated from the
+player's first input (see [Running the game](#running-the-game)) by roughly
+translating it into a *binary seed*, as implemented below.
 
 Using the cellular automaton's last bit as a pseudo-random binary generator,
 we shuffle the deck using reverse riffle shuffling: specifically, we use the
@@ -159,7 +165,7 @@ deck of cards is encoded.
 
     # Step cellular automaton
     :loopca
-      s/\([^~]\)\([^~][^~]\)=\([^~]\)\([^~]*~[^~]*\)>\1\2/\1\2=\3\4\3>\2/
+      s/\(.\)\(..\)=\(.\)\(.*\)>\1\2/\1\2=\3\4\3>\2/
     t loopca
 
     # Sort card according to last bit
@@ -167,7 +173,7 @@ deck of cards is encoded.
     s/1>..~\([^~]\)\([^~]*~[^~]*~\)/1~\2\1/
   t loops
     # Recombine both halves of the deck and decrement tally
-    s/>..~~\([^~]*\)~\([^~]*\)~\([^~]*\)-$/~\1\2~~~\3/
+    s/>..~~\([^~]*\)~\([^~]*\)~\(-*\)-$/~\1\2~~~\3/
   t loops
 ```
 
@@ -320,7 +326,7 @@ the suits are ordered to alternate red and black.
     }
   }
 
-  # Insert wastepile key
+  # Insert wastepile key if omitted
   s/^.$/0&/
   
   # Wastepile/column to foundation
@@ -573,6 +579,23 @@ alternative `X`.
   # Clear some lines do avoid lag-induced artifacts
   1 s/^/[1A/
   1 !s/^/[2K[1A[2K[16A[2K/
+```
+
+#### Changing appearance
+
+For a more native appearance, uncomment the following block:
+
+```sed
+  # s/\[42;97m/[90m/g
+  # s/\[44;97m//g
+  # s/\[107;30m\([^ ]*\)/[0m\1[90m/g
+  # s/\[107;91m\([^ ]*\)/[91m\1[90m/g
+```
+
+For no color at all, uncomment the following line:
+
+```sed
+  # s/\[\([0-9]*;\)*[0-9]*m//g
 ```
 
 Once reaching the end of the file, the display string is copied to the
