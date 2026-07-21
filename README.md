@@ -2,9 +2,9 @@
 Seditaire - Klondike Solitaire in `sed`
 =======================================
 
-Seditaire is, or aims to be, a POSIX-compliant terminal interface for playing
-[Klondike Solitaire](https://en.wikipedia.org/wiki/Klondike_(solitaire)). It
-is written entirely in `sed`.
+Seditaire is a POSIX-compliant terminal interface for playing
+[Klondike Solitaire](https://en.wikipedia.org/wiki/Klondike_(solitaire))
+written entirely in `sed`.
 
 <p align="center"><img src="demo.png" alt="demo of Seditaire" width="400" /></p>
 
@@ -19,12 +19,10 @@ sed -f seditaire.sed
 ```
 in a terminal window of size at least 32×18. As with most `sed` games, you
 need to enter a first input before the game can start. This first input will
-be the seed for shuffling the deck; an empty seed will always give the same
-game. The seed works best when consisting of alphanumeric characters (a-z,
-A-Z, and 0-9).
+be the seed for shuffling the deck; the seed works best when consisting of
+alphanumeric characters (a-z, A-Z, and 0-9).
 
-A recommended alternative is to use the `date` builtin to generate your seed
-as follows:
+A recommended alternative is to use the `date` builtin as follows:
 ```sh
 sed -e `date +1s/$/%s/` -f seditaire.sed
 ```
@@ -46,35 +44,29 @@ at a time from the stock to the wastepile, you may pass through the stock as
 many times as you want, and you may move cards from the foundations to the
 columns.
 
-[After the first input](#running-the-game), you may enter a non-move option
-- `quit`: quit the game;
-- `new`: start a new game;
-- `help`: points you to this file;
+[After the first input](#running-the-game), you may enter
+- `quit` to quit the game;
+- `new` to start a new game;
+- `help` to point you to this file;
 
-or a move option
-- `'` (single quote): to turn three cards from the stock to the wastepile;
-- `<source><target>`: move a card or cards from the `<source>` pile to the
+or a move option:
+- `'` (single quote) to turn three cards from the stock to the wastepile;
+- `<source><target>` to move a card or cards from the `<source>` pile to the
   `<target>` pile, where `<source>` and `<target>` are *keys*. The key of
   each pile is displayed on the board:
-  - `q` for the wastepile. This key may be omitted.
-  - `awsedrf` for the seven columns.
-  - `zxcv` for the foundations. You may also use `g` when moving a card to
-    a foundation pile to automatically detect its suit.
-
-and then hit `<enter>`.
+  - `q` for the wastepile (this key may be omitted);
+  - `awsedrf` for the seven columns;
+  - `zxcv` for the foundations, or `g` to automatically detect a card's suit.
 
 ### Remapping keys
 
-The key layout is designed for a QWERTY keyboard. You might have a better
-layout for your setup, thus requiring remapping the keys. The easiest way to
-remap keys is to translate your inputs using a `y` command. Insert a line at
-the beginning of the parsing of move commands (see
-[Move commands](#move-commands)) of the form
+The key layout is designed for a QWERTY keyboard. If you want to remap the
+keys, modify the following line in [Move commands](#move-commands)
 ```sed
-y/xxxxxxxxxxxxxx/'qawsedefgzxcv/
+y/'qawsedrfgzxcv/t01234567f89!@/
 ```
-where you replace the `x`s with your keys. In order to change the appearance
-of the board accordingly, modify the appropriate lines in
+by substituting the first string `'qawsedrfgzxcv` with your own keys. To
+change the keys displayed on the board, modify the appropriate lines in
 [Final touches](#step-5-final-touches).
 
 License and acknowledgements
@@ -114,10 +106,9 @@ To obtain a pseudo-randomly shuffled deck, we use Wolfram's elementary
 cellular automaton [Rule 30](https://en.wikipedia.org/wiki/Rule_30). The
 implementation (in `:setup`) is inspired by that of
 [Circiter on GitHub](https://github.com/Circiter/elementary-ca-in-sed);
-in particular we are using a version where the cells wrap around. The seed to
-the automaton is the player's first input; a suggested seed is the `date +%s`
-command (see [Running the game](#running-the-game)). The seed is then roughly
-translated into a *binary seed*, as implemented below.
+in particular the cells wrap around. The seed to the automaton is calculated
+from the player's first input (see [Running the game](#running-the-game))
+by roughly translating it into a *binary seed*, as implemented below.
 
 Using the cellular automaton's last bit as a pseudo-random binary generator,
 we shuffle the deck using reverse riffle shuffling: specifically, we use the
@@ -172,10 +163,10 @@ deck of cards is encoded.
     t loopca
 
     # Sort card according to last bit
-    s/0>..~\([a-zA-Z]\)\([^~]*~\)/0~\2\1/
-    s/1>..~\([a-zA-Z]\)\([^~]*~[^~]*~\)/1~\2\1/
+    s/0>..~\([^~]\)\([^~]*~\)/0~\2\1/
+    s/1>..~\([^~]\)\([^~]*~[^~]*~\)/1~\2\1/
   t loops
-    # Recombine both halves of the deck
+    # Recombine both halves of the deck and decrement tally
     s/>..~~\([^~]*\)~\([^~]*\)~\([^~]*\)-$/~\1\2~~~\3/
   t loops
 ```
@@ -200,11 +191,13 @@ The game state is stored in a string as follows (without the newlines):
 >     ~m0<matching pattern>   # used when validating moves
 >     ~<truncated input>      # used to report back to the player
 
-Cards are encoded by the letters `a-z` and `A-Z`, in lexicographic order by
-suit then value. The suits are ordered: heart, spade, diamond, club. For
-example, `s` corresponds to the 6 of spades. See
-[Move commands](#move-commands) for details about the matching pattern and
-the suit order.
+`h` corresponds to a hidden pile of cards; `v` to a visible one. The indexing
+of the piles goes from left to right on the board (with `9` < `!` < `@`); the
+order of the piles in the string is optimized for move processing. Cards are
+encoded by the letters `a-z` and `A-Z`, in lexicographic order by  suit then
+value. The suits are ordered: heart, spade, diamond, club. For example, `s`
+corresponds to the 6 of spades. See [Move commands](#move-commands) for
+details about the matching pattern and the suit order.
 
 ```sed
   # Keep only shuffled deck and seed
@@ -222,14 +215,7 @@ the suit order.
 
 ### Player command parsing
 
-The player inputs commands. These commands are either moves or not. Non-moves
-are handled first: this includes quitting the game, starting a new game,
-getting help, and doing nothing.
-
-In this version of Klondike,
-- cards are turned three at a time from the stock to the wastepile;
-- the player may pass through the deck as many times as they want;
-- cards may be moved from the foundations to the columns.
+We now parse player inputs, which are either moves or not.
 
 ```sed
 :play
@@ -283,6 +269,11 @@ increments the binary seed in order to generate a new game.
 
 #### Move commands
 
+In this version of Klondike,
+- cards are turned three at a time from the stock to the wastepile;
+- the player may pass through the deck as many times as they want;
+- cards may be moved from the foundations to the columns.
+
 Before processing moves, we save the first two characters of input (removing
 `~`s) to the hold space in case we need to report it back to the player. The
 reason we truncate the input is that our message should be 18 characters or
@@ -294,22 +285,22 @@ fewer in order to avoid the risk of covering cards when displayed.
   H
 ```
 
-We now process moves. In order to figure out if a card can be stacked on top
-of another card (e.g. when moving a card to a foundation, or moving a card
+Here is where you may remap player inputs:
+
+```sed
+  y/'qawsedrfgzxcv/t01234567f89!@/
+```
+
+We now process moves. In order to determine if a card can be stacked on top
+of another card (i.e. when moving a card to a foundation, or moving a card
 onto a column), we use the following string, called the *matching pattern*:
 
 > `abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLM`
 
 A card can be put on top of another in a foundation if the former directly
 precedes the latter. A card can be put on top of another in a column if the
-former is 13 or 41 characters after the latter. It is for this reason that
-the order of suits alternates red and black suits.
-
-Remap keys here:
-
-```sed
-  y/'qawsedrfgzxcv/t01234567f89!@/
-```
+former is 13 + 28*n* characters after the latter. It is for this reason that
+the suits are ordered to alternate red and black.
 
 ```sed
   # Turn
@@ -317,14 +308,14 @@ Remap keys here:
     g
     # Reset stock
     /h0~/ {
-      s/h0~v0\([a-zA-Z]*\)~/h0\1~v0~/
+      s/h0~v0\([^~]*\)~/h0\1~v0~/
       b display
     }
     # Turn up to 3 cards
-    /h0~/ !{
+    // !{
       s/\([a-zA-Z]\)~v0/~v0\1/
-      s/\([a-zA-Z]\)~v0/~v0\1/
-      s/\([a-zA-Z]\)~v0/~v0\1/
+      s//~v0\1/
+      s//~v0\1/
       b display
     }
   }
@@ -334,14 +325,11 @@ Remap keys here:
   
   # Wastepile/column to foundation
   /^[0-7][f89!@]$/ {
-    # Translate player codes and find which foundation
-    # y/zxcv/6789/
     G
-    s/\n//
-    s/^\(.\)f\(.*v\1[a-m]\)/\18\2/
-    s/^\(.\)f\(.*v\1[n-z]\)/\19\2/
-    s/^\(.\)f\(.*v\1[A-M]\)/\1!\2/
-    s/^\(.\)f\(.*v\1[N-Z]\)/\1@\2/
+    s/^\(.\)f\n\(.*v\1[a-m]\)/\18\2/
+    s/^\(.\)f\n\(.*v\1[n-z]\)/\19\2/
+    s/^\(.\)f\n\(.*v\1[A-M]\)/\1!\2/
+    s/^\(.\)f\n\(.*v\1[N-Z]\)/\1@\2/
     # If foundation not empty: use matching pattern
     /^\(.\)\(.\)\(.*v\1\)\([^~]\)\(.*v\2\)\([^~]\)\(.*m0.*\6\4.*~\)/ {
       s//\3\5\4\6\7/
@@ -375,22 +363,22 @@ Remap keys here:
   /^[1-7]\{2\}$/ {
     G
     # Move left to right, normal case: use matching pattern
-    /^\([1-7]\)\([1-7]\)\n\(.*v\1\)\([^~]*\)\([^~]\)\(.*v\2\)\([^~]\)\(.*m0.*\7.\{12\}\(.\{28\}\)*\5.*~\)/ {
+    /^\(.\)\(.\)\n\(.*v\1\)\([^~]*\)\([^~]\)\(.*v\2\)\([^~]\)\(.*m0.*\7.\{12\}\(.\{28\}\)*\5.*~\)/ {
       s//\3\6\4\5\7\8/
       b colcheck
     }
     # Move right to left, normal case: use matching pattern
-    /^\([1-7]\)\([1-7]\)\n\(.*v\2\)\([^~]\)\(.*v\1\)\([^~]*\)\([^~]\)\(.*m0.*\4.\{12\}\(.\{28\}\)*\7.*~\)/ {
+    /^\(.\)\(.\)\n\(.*v\2\)\([^~]\)\(.*v\1\)\([^~]*\)\([^~]\)\(.*m0.*\4.\{12\}\(.\{28\}\)*\7.*~\)/ {
       s//\3\6\7\4\5\8/
       b colcheck
     }
     # Move left to right, empty target: source card must be a King
-    /^\([1-7]\)\([1-7]\)\n\(.*v\1\)\([^~]*[mzMZ]\)\(.*v\2\)~/ {
+    /^\(.\)\(.\)\n\(.*v\1\)\([^~]*[mzMZ]\)\(.*v\2\)~/ {
       s//\3\5\4~/
       b colcheck
     }
     # Move right to left, empty target: source card must be a King
-    /^\([1-7]\)\([1-7]\)\n\(.*v\2\)\(~.*v\1\)\([^~]*[mzMZ]\)/ {
+    /^\(.\)\(.\)\n\(.*v\2\)\(~.*v\1\)\([^~]*[mzMZ]\)/ {
       s//\3\5\4/
       b colcheck
     }
@@ -410,8 +398,8 @@ Restore game state from hold space and add message
   b display
 ```
 
-Check if a move leaves a column with no visible card on top, and flip a card
-if needed.
+Column check: find columns with no visible card on top, and flip their top
+card.
 
 ```sed
 :colcheck
@@ -476,8 +464,8 @@ will later be replaced by the actual sprites.
   s/\(h[1-7][^~3]*\)[^~3]\{3\}/\13/g
   s/\(h[1-7][^~3]*\)[^~3]\{2\}/\12/g
   s/\(h[1-7][^~32]*\)[^~32]/\11/g
-  # Merge columns
-  s/h\([1-7]\)\([^~]*\)~v.\([^~]*\)/c\1\3\2/g
+  # Merge columns in reverse
+  s/h\([1-7]\)\([^~]*\)~v.\([^~]*\)/\3\2\1c/g
   # Stock
   s/h0~/h00~/
   s/h0[a-zA-Z]~/h01~/
@@ -490,10 +478,10 @@ will later be replaced by the actual sprites.
 
 ```sed
   # Last row
-  s/^/                  c5 c6 c7      ~/
+  s/^/                  5c 6c 7c      ~/
   # Rest of rows
-  s/^/                                ~  h0  c1 c2 c3 c4 c5 c6 c7  v8  ~  wp  c1 c2 c3 c4 c5 c6 c7  v9  ~  wp  c1 c2 c3 c4 c5 c6 c7  v!  ~  wp  c1 c2 c3 c4 c5 c6 c7  v@  ~==========/
-  s/=/      c1 c2 c3 c4 c5 c6 c7      ~/g
+  s/^/                                ~  h0  1c 2c 3c 4c 5c 6c 7c  v8  ~  wp  1c 2c 3c 4c 5c 6c 7c  v9  ~  wp  1c 2c 3c 4c 5c 6c 7c  v!  ~  wp  1c 2c 3c 4c 5c 6c 7c  v@  ~==========/
+  s/=/      1c 2c 3c 4c 5c 6c 7c      ~/g
 ```
 
 #### Step 3: Fill in display with sprite codes
@@ -509,12 +497,16 @@ will later be replaced by the actual sprites.
   s/v0[^~]*~//
   # Foundations all in one go
   s/v8\(.*\)v9\(.*\)v!\(.*\)v@\(.*\)v8\(.\)~v9\(.\)~v!\(.\)~v@\(.\)~/\5\1\6\2\7\3\8\4/
+```
+  s/~/~\
+/g; q
+```sed
   # Columns
   :loopc
-    s/\(c[1-7]\)\(.*\1[^~ ]*\)\([^~ ]\)~/\3\2~/
+    s/\([1-7]c\)\(.*\)\([^~ ]\)\(\1~\)/\3\2\4/
   t loopc
-  s/c[1-7] /   /g
-  s/c[1-7]~//g
+  s/[1-7]c /   /g
+  s/[1-7]c~//g
 ```
 
 #### Step 4: Render sprites
@@ -577,9 +569,10 @@ alternative `X`.
   s/~/\
 /g
 
-  # Move cursor up: 1 line for the first input, more for following inputs
+  # Move cursor up: 1 line for the first input, more for following inputs.
+  # Clear some lines do avoid lag-induced artifacts
   1 s/^/[1A/
-  1 !s/^/[1A[2K[16A/
+  1 !s/^/[2K[1A[2K[16A[2K/
 ```
 
 Once reaching the end of the file, the display string is copied to the
