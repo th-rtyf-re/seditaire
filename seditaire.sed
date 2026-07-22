@@ -73,7 +73,7 @@
 #
 # ### Dark mode
 #
-# For a "dark mode" or no color at all, uncomment the appropriate block at
+# For a "dark mode" or no color at all, uncomment the appropriate block in
 # [Changing appearance](#changing-appearance).
 #
 # License and acknowledgements
@@ -99,11 +99,10 @@
 # We now go through the code, line by line.
 #
 # As mentioned above ([Running the game](#running-the-game)), the first input
-# is treated differently. The rest of the inputs jump to the `:play` label
-# ([Player command parsing](#player-command-parsing)).
+# is treated differently. The rest of the inputs jump to the
+# [`:play`](#player-command-parsing) label.
 #
 1 !b play
-1 {
 #
 # ### Pseudo-RNG
 #
@@ -132,6 +131,7 @@
 # See [Game state encoding](#game-state-encoding) for details about how the
 # deck of cards is encoded.
 #
+1 {
   # Set seed from alphanumeric input, or fix seed if empty input
   s/^$/314159/
   # Translate alphabet to numbers
@@ -561,7 +561,7 @@
 #
   # s/\[\([0-9]*;\)*[0-9]*m//g
 #
-# Once reaching the end of the file, the display string is copied to the
+# Once the end of the file is reached, the display string is copied to the
 # terminal.
 #
 # About this repository

@@ -72,7 +72,7 @@ keys displayed on the board, modify the appropriate lines in
 
 ### Dark mode
 
-For a "dark mode" or no color at all, uncomment the appropriate block at
+For a "dark mode" or no color at all, uncomment the appropriate block in
 [Changing appearance](#changing-appearance).
 
 License and acknowledgements
@@ -98,12 +98,11 @@ Line-by-line documentation
 We now go through the code, line by line.
 
 As mentioned above ([Running the game](#running-the-game)), the first input
-is treated differently. The rest of the inputs jump to the `:play` label
-([Player command parsing](#player-command-parsing)).
+is treated differently. The rest of the inputs jump to the
+[`:play`](#player-command-parsing) label.
 
 ```sed
 1 !b play
-1 {
 ```
 
 ### Pseudo-RNG
@@ -134,6 +133,7 @@ See [Game state encoding](#game-state-encoding) for details about how the
 deck of cards is encoded.
 
 ```sed
+1 {
   # Set seed from alphanumeric input, or fix seed if empty input
   s/^$/314159/
   # Translate alphabet to numbers
@@ -231,7 +231,7 @@ We now parse player inputs, which are either moves or not.
   x
 
   # DEBUG: log input
-  w seditaire.log
+  # w seditaire.log
 ```
 
 #### Non-move commands
@@ -446,7 +446,7 @@ player hits `<enter>`.
   # Remove saved input
   s/\n.*//
   # DEBUG: log game state
-  w seditaire.log
+  # w seditaire.log
   # Copy game state to hold space
   h
 ```
@@ -598,7 +598,7 @@ For no color at all, uncomment the following line:
   # s/\[\([0-9]*;\)*[0-9]*m//g
 ```
 
-Once reaching the end of the file, the display string is copied to the
+Once the end of the file is reached, the display string is copied to the
 terminal.
 
 About this repository
