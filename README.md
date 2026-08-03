@@ -231,7 +231,7 @@ We now parse player inputs, which are either moves or not.
   x
 
   # DEBUG: log input
-  w seditaire.log
+  # w seditaire.log
 ```
 
 #### Non-move commands

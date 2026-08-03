@@ -225,7 +225,7 @@
   x
 
   # DEBUG: log input
-  w seditaire.log
+  # w seditaire.log
 #
 # #### Non-move commands
 #
