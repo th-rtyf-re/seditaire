@@ -225,7 +225,7 @@
   x
 
   # DEBUG: log input
-  # w seditaire.log
+  w seditaire.log
 #
 # #### Non-move commands
 #
@@ -477,8 +477,6 @@
   s/v0[^~]*~//
   # Foundations all in one go
   s/v8\(.*\)v9\(.*\)v!\(.*\)v@\(.*\)v8\(.\)~v9\(.\)~v!\(.\)~v@\(.\)~/\5\1\6\2\7\3\8\4/
-#   s/~/~\
-# /g; q
   # Columns
   :loopc
     s/\([1-7]c\)\(.*\)\([^~ ]\)\(\1~\)/\3\2\4/

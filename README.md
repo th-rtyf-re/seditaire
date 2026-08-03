@@ -231,7 +231,7 @@ We now parse player inputs, which are either moves or not.
   x
 
   # DEBUG: log input
-  # w seditaire.log
+  w seditaire.log
 ```
 
 #### Non-move commands
@@ -503,10 +503,6 @@ will later be replaced by the actual sprites.
   s/v0[^~]*~//
   # Foundations all in one go
   s/v8\(.*\)v9\(.*\)v!\(.*\)v@\(.*\)v8\(.\)~v9\(.\)~v!\(.\)~v@\(.\)~/\5\1\6\2\7\3\8\4/
-```
-  s/~/~\
-/g; q
-```sed
   # Columns
   :loopc
     s/\([1-7]c\)\(.*\)\([^~ ]\)\(\1~\)/\3\2\4/
