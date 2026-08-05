@@ -287,7 +287,7 @@ fewer in order to avoid the risk of covering cards when displayed.
 
 ```sed
   s/~//g
-  s/^\(..\)\(..*\)$/\1…/
+  s/^\(..\)..*/\1…/
   H
 ```
 
@@ -332,6 +332,7 @@ the suits are ordered to alternate red and black.
   # Wastepile/column to foundation
   /^[0-7][f89!@]$/ {
     G
+    # Detect foundation suit
     s/^\(.\)f\n\(.*v\1[a-m]\)/\18\2/
     s/^\(.\)f\n\(.*v\1[n-z]\)/\19\2/
     s/^\(.\)f\n\(.*v\1[A-M]\)/\1!\2/
