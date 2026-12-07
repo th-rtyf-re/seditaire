@@ -574,8 +574,7 @@
 # sed '1d;s/^##* /#/;H;/^#/!d;s/.*//;x;s/..*\n/```sed&```\
 # \
 # /;s/\n#//' seditaire.sed > README.md
-# sed 's/^##     //;t
-# d' seditaire.sed > LICENSE
+# sed -n 's/^##     //w LICENSE' seditaire.sed
 # ```
 #
 # [^1]: See this
