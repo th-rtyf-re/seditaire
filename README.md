@@ -2,11 +2,11 @@
 Seditaire - Klondike Solitaire in `sed`
 =======================================
 
-Seditaire is a POSIX-compliant terminal interface for playing
+[Seditaire](/) is a POSIX-compliant terminal interface for playing
 [Klondike Solitaire](https://en.wikipedia.org/wiki/Klondike_(solitaire))
 written entirely in `sed`.
 
-<p align="center"><img src="demo.png" alt="demo of Seditaire" width="400" /></p>
+<p align="center"><img src="/demo.png" alt="demo of Seditaire" width="400" /></p>
 
 How to play
 -----------
@@ -603,8 +603,8 @@ About this repository
 
 This repository was written by Isaac Ren in July 2026.
 
-The [README](README.md) and [license](LICENSE) were generated from the source
-file [`seditaire.sed`](seditaire.sed) by the following shell script:
+The [README](/README.md) and [license](/LICENSE) were generated from the
+source file [`seditaire.sed`](/seditaire.sed) by the following shell script:
 ```sh
 sed '1d;s/^##* /#/;H;/^#/!d;s/.*//;x;s/..*\n/```sed&```\
 \
@@ -613,14 +613,14 @@ sed -n 's/^##     //w LICENSE' seditaire.sed
 ```
 
 [^1]: See this
-  [Wikipedia article](https://en.wikipedia.org/wiki/Gilbert%E2%80%93Shannon%E2%80%93Reeds_model)
-  for a general reference about the model for riffle shuffling and some
-  heuristics for doing 7 shuffles. I chose to do 8 because our source of RNG
-  is not so good, and I'm also not sure why a TV distance of ~1/3 is
-  considered good enough.  
-  Regarding the randomness of Rule 30 on a cellular automaton whose cells
-  wrap around, I was not able to find a good reference. The effect of the
-  implementation seems good (read: random) enough, and the number of
-  Solitaire games that one plays in a lifetime is surely insignificant
-  compared to 52!. Therefore, an algorithm that is not likely to repeat
-  itself should be good enough, even if it is not uniformly random.
+    [Wikipedia article](https://en.wikipedia.org/wiki/Gilbert%E2%80%93Shannon%E2%80%93Reeds_model)
+    for a general reference about the model for riffle shuffling and some
+    heuristics for doing 7 shuffles. I chose to do 8 because our source of
+    RNG is not so good, and I'm also not sure why a TV distance of ~1/3 is
+    considered good enough.  
+    Regarding the randomness of Rule 30 on a cellular automaton whose cells
+    wrap around, I was not able to find a good reference. The effect of the
+    implementation seems good (read: random) enough, and the number of
+    Solitaire games that one plays in a lifetime is surely insignificant
+    compared to 52!. Therefore, an algorithm that is not likely to repeat
+    itself should be good enough, even if it is not uniformly random.
